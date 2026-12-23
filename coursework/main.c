@@ -84,6 +84,13 @@ void train_neural_net() {
     }*/
     int size, rank;
     MPI_Comm_size(MPI_COMM_WORLD, &size);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
+    /* Split the shuffled patterns across ranks. Integer division can leave a
+     * remainder; the last rank (size - 1) trains that tail so every sample is
+     * used when num_training_patterns is not divisible by size. */
+    int chunk = num_training_patterns / size;
+    int ini = rank * chunk;
+    int end = (rank == size - 1) ? num_training_patterns : (ini + chunk);
     for (int it = 0; it < num_epochs; it++) {
         // Train patterns randomly
         for (int p = 0; p < num_training_patterns; p++)
@@ -96,10 +103,6 @@ void train_neural_net() {
             ranpat[p] = ranpat[np];
             ranpat[np] = op;
         }
-	MPI_Comm_rank(MPI_COMM_WORLD, &rank);
-	int chunk = num_training_patterns / size;
-	int ini = rank * chunk;
-	int end = (rank == size) ? num_training_patterns : (ini + chunk);
         for (int i = ini; i < end; i++) {
             int p = ranpat[i];
 
@@ -110,7 +113,8 @@ void train_neural_net() {
         }
     }
     freeInput(num_training_patterns, input);
-    // falta hacer un reduce si el rank es 0, ahora mismo se estan entrenando -np redes neuronales
+    /* Unfinished: ranks do not reduce or average weights/gradients, so each
+     * process keeps an independently trained network. */
 }
 
 //-----------TEST THE TRAINED NETWORK------------
@@ -163,14 +167,16 @@ int main(int argc, char** argv) {
         printf("Error inicializando mpi\n");
         return -1;
     }
-    // MPI_Comm_rank(MPI_COMM_WORLD,&rank);
+    MPI_Comm_rank(MPI_COMM_WORLD, &rank);
     // Train
     // Falta calcular el tiempo de ejecucion de la funcion
     train_neural_net();
     MPI_Barrier(MPI_COMM_WORLD);
     MPI_Finalize();
-    // Test
-    test_nn();
+    // Test the local network on rank 0. Other ranks skip testing because
+    // weights are not reduced to a single shared model.
+    if (rank == 0)
+        test_nn();
 
     // Stop measuring time and calculate the elapsed time
     double elapsed = elapsedT(begin);

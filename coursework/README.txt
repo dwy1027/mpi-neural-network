@@ -1,7 +1,7 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/IV2gsMF2)
-[![Open in Visual Studio Code](https://classroom.github.com/assets/open-in-vscode-2e0aaae1b6195c2367325f4f02e2d04e9abb55f0b24a779b69b11b9e10269abc.svg)](https://classroom.github.com/online_ide?assignment_repo_id=18831813&assignment_repo_type=AssignmentRepo)
-
 README
+
+English summary: this note describes the configuration file, source layout, and debug flag used by the neural-network trainer. Build and run instructions are in the repository root README.md. Dataset files are produced by `make dataset`.
+
 
 Aquest arxiu conté informació sobre:
   -Configuració de les variables globals
@@ -23,10 +23,11 @@ layer=1024 // Number of neurons layer0 (in layer or img_size (dim_x * dim_y))
 layer=135 // Number neurons layer1 (hidden layer)
 layer=10 // Number neurons layer2 (out layer)
 alpha=0.15 //Learning rate (indicates what portion of gradient should be used)
+batch_size=1 // Present in the parser; training currently updates after each pattern
 num_training_patterns=1934 // Number of training examples
 num_test_patterns=946 // Number of patterns to recognize
 dataset_training_path=./datasets/optdigits.tra // Training set path -> all training is in datasets/
-dataset_test_path=./datasets/optdigits.csv // Dataset path for test after training
+dataset_test_path=./datasets/optdigits.cv // Dataset path for test after training
 img_dim_x=32 // images size x
 img_dim_y=32 //images size y
 seed=50 //randomizer seed
