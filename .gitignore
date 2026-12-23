@@ -1,8 +1,25 @@
+# Build outputs
 *.o
-*.elf
-*.bin
 *.out
+*.elf
+coursework/main
+coursework/exec
+exec
+
+# Downloaded / converted datasets
+coursework/datasets/*.tra
+coursework/datasets/*.cv
+coursework/datasets/*.Z
+coursework/datasets/*.zip
+
+# Logs and local env
 *.log
 .env
+
+# Editor / OS
+*~
+.DS_Store
+.vscode/
+.idea/
 .metadata/
 build/
